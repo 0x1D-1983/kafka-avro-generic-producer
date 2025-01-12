@@ -75,7 +75,6 @@ public class Worker : BackgroundService
                 var record = new GenericRecord(orderSchema);
                 record.Add("OrderId", order.OrderId);
                 record.Add("Product", order.Product);
-                record.Add("Side", order.Side);
                 record.Add("Side", new GenericEnum(orderSideSchema, "Ask"));
                 record.Add("Size", order.Size);
                 record.Add("Price", order.Price);
