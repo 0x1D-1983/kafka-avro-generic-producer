@@ -1,0 +1,37 @@
+{
+  "fields": [
+    {
+      "name": "OrderId",
+      "type": "long"
+    },
+    {
+      "name": "Product",
+      "type": "string"
+    },
+    {
+      "name": "Side",
+      "type": {
+        "type": "enum",
+        "name": "OrderSide",
+        "symbols": [
+          "Ask",
+          "Bid"
+        ]
+      }
+    },
+    {
+      "name": "Size",
+      "type": "double"
+    },
+    {
+      "name": "Price",
+      "type": "double"
+    },
+    {
+      "name": "EntryDate",
+      "type": "string"
+    }
+  ],
+  "name": "Order",
+  "type": "record"
+}

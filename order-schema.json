@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "http://example.com/myURI.schema.json",
+  "title": "order",
+  "description": "Orderbook entry",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "orderId": {
+      "type": "integer"
+    },
+    "product": {
+      "type": "string"
+    },
+    "side": {
+      "type": "string"
+    },
+    "size": {
+      "type": "number"
+    },
+    "price": {
+      "type": "number"
+    },
+    "entryDate":{
+      "type": "string"
+    }
+  }
+}

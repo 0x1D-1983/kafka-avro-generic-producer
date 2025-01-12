@@ -1,0 +1,8 @@
+{
+  "type": "enum",
+  "name": "OrderSide",
+  "symbols": [
+    "Ask",
+    "Bid"
+  ]
+}
