@@ -12,17 +12,13 @@ public class Worker : BackgroundService
 {
     private readonly ILogger<Worker> _logger;
     private readonly Kafka _config;
-    // private readonly ISerializer<Order> _serializer;
-    private readonly IAsyncSerializer<Order> _serializer;
 
     public Worker(
         ILogger<Worker> logger,
-        IOptionsMonitor<Kafka> config,
-        IAsyncSerializer<Order> serializer)
+        IOptionsMonitor<Kafka> config)
     {
         _logger = logger;
         _config = config.CurrentValue;
-        _serializer = serializer;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -39,29 +35,16 @@ public class Worker : BackgroundService
             Url = _config.SchemaRegistryUrl
         };
 
-        // var schemaRegistryClient = new CachedSchemaRegistryClient(schemaRegistryConfig);
+        using (var schemaRegistry = new CachedSchemaRegistryClient(schemaRegistryConfig))
+        {
+            var schemaRaw = await schemaRegistry.GetLatestSchemaAsync(SubjectNameStrategy.Topic.ConstructValueSubjectName(_config.TopicName));
+            _logger.LogInformation("The JSON schema corresponding to the written data: {0}", schemaRaw);
 
-        // using (var schemaRegistry = new CachedSchemaRegistryClient(schemaRegistryConfig))
-        //     {
-        //         // Note: a subject name strategy was not configured, so the default "Topic" was used.
-        //         var schemaRaw = await schemaRegistry.GetLatestSchemaAsync(SubjectNameStrategy.Topic.ConstructValueSubjectName(_config.TopicName));
-        //         // schema = new Avro.Schema();
-
-        //         _logger.LogInformation("The JSON schema corresponding to the written data: {0}", schemaRaw);
-
-        //     }
-
-        long i = 1;
-
-        // while (!stoppingToken.IsCancellationRequested)
-        // {
-            using (var schemaRegistry = new CachedSchemaRegistryClient(schemaRegistryConfig))
-            using (var producer = new ProducerBuilder<Null, GenericRecord>(producerConfig)
-            .SetValueSerializer(new AvroSerializer<GenericRecord>(schemaRegistry)).Build())
+            using (var producer = new ProducerBuilder<Null, GenericRecord>(producerConfig).SetValueSerializer(new AvroSerializer<GenericRecord>(schemaRegistry)).Build())
             {
                 Order order = new Order
                 {
-                    OrderId = i++,
+                    OrderId = 2,
                     Product = "AAPL",
                     Side = OrderSide.Ask,
                     Size = 100,
@@ -90,6 +73,6 @@ public class Worker : BackgroundService
                     _logger.LogError(e, "Error producing message");
                 }
             }
-        // }
+        }
     }
 }
